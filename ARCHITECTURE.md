@@ -169,6 +169,8 @@ Measured at `-O2`: about 9 KB of flash (M3), 9.8 KB (M0+), 5.8 KB of `.bss`
 including the demo's task stacks, plus the 2 KB main stack. The linker fails the
 build if `.bss` reaches the main stack.
 
+Note: M0+ cross-build/ABI checks do not substitute for STM32C0 linker script, clock tree, vector table, or UART bring-up.
+
 ## 6. Concurrency and IRQ rules
 
 Critical sections use `PRIMASK`, which exists on both architectures. It masks
@@ -227,7 +229,7 @@ programmed. Idle kicks, so a task that hogs the CPU will starve the watchdog.
 | Failure | Detection | Response | Gap |
 |---|---|---|---|
 | Stack overflow | canary and SP range at each switch out | panic | After the fact; neighbouring RAM may already be damaged. No MPU |
-| Main stack overflow | none | undefined | Not checked |
+| Main stack overflow | none | undefined | Not checked | (MSP overflow is not fault-injected in CI; treat `Main stack overflow` as unverified in automated runs).
 | Illegal instruction, bus fault | HardFault | report PC, LR, CFSR, HFSR | M0+ has no CFSR/HFSR |
 | Unexpected IRQ | `Default_Handler` | panic | |
 | Task exits holding a mutex | `k_task_exit` | panic | |
