@@ -80,7 +80,8 @@ the absence of other defects.
 
 ## Checked statically only, or not at all
 
-- GitHub Actions workflow: YAML parses; **it has not run on GitHub**.
+- GitHub Actions workflow: passing on `main` (verified via CI; previously noted as YAML-only before remote execution).
+- Main stack (MSP) overflow: not fault-injected in CI or QEMU runs.
 - Real silicon: interrupt timing, clocks, UART line rate, faults.
 - A true ARMv6-M core (the M0+ image ran on an emulated M3).
 - UART hardware overrun, ring-full under load, NMI, unexpected-IRQ handler, and
