@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev
+      # TSan can abort with "unexpected memory mapping" under high ASLR entropy.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: make host-test HOSTCC=${{ matrix.cc }}
+      - run: make tsan HOSTCC=${{ matrix.cc }}
+
+  target:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi qemu-system-arm
+      - run: make m3 m0plus
+      - run: make qemu-test
+        timeout-minutes: 5
