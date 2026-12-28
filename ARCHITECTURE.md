@@ -141,11 +141,9 @@ frame is on PSP and `EXC_RETURN` is `0xFFFFFFFD` (thread mode, PSP, no FPU).
 
 ### Sequences
 
-PendSV: read PSP, push R4-R11 below it, store it in `g_current->sp`, mask
-interrupts, call `k_switch_context` (stack check, then pick), unmask, load the
-new `sp`, pop R4-R11, write PSP, `bx lr`.
+**PendSV:** read PSP, push `R4–R11` below it, store it in `g_current->sp`, execute `cpsid i` (unconditional mask, **not** `mrs`/`msr` save-restore of prior `PRIMASK`), call `k_switch_context` (stack check, then pick), execute `cpsie i` (unconditionally re-enables IRQs rather than restoring caller state), load the new `sp`, pop `R4–R11`, write PSP, `bx lr`.
 
-Start: `k_start` queues idle, picks a task, sets PendSV/SysTick priority, resets
+**Start**: `k_start` queues idle, picks a task, sets PendSV/SysTick priority, resets
 MSP to `_estack`, `svc 0`. The SVC handler marks the kernel started and enables
 SysTick (it cannot be preempted by either), then loads the first frame onto PSP
 and returns with `0xFFFFFFFD`.
