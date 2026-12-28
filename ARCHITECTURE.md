@@ -13,6 +13,7 @@ repositories, with no build or source dependency in either direction:
 | STM32C0 bootloader | Loads and validates an application image | Application linker origin and vector table relocation |
 | [UDS ISO 14229 simulator](https://github.com/srijani-ece/uds-protocol-simulator) | ECU state machine and security handshake | A task fed by a transport; ISO-TP is not provided here |
 | [Standalone SPSC benchmark](https://github.com/srijani-ece/spsc-lock-free-queue) | Ring buffer performance study | None. `drivers/ringbuf.c` is written independently |
+ARMv6-M (M0+) build/ABI coverage is verified alongside the QEMU `mps2-an385` (Cortex-M3) runtime, but it is not a substitute for real STM32C0 silicon bring-up (linker script, clock tree, UART driver, vector table).
 
 ### Module boundaries
 
@@ -97,6 +98,7 @@ PI mutex    L ##########  (runs at H's priority from t=2)  H gets it   M runs af
 | SVC | 0 (reset value) | used once, to start the first task |
 | UART0 RX | 0x80 | may preempt SysTick and PendSV |
 | SysTick, PendSV | 0xFF | lowest; they never preempt each other |
+*NVIC ordering: lower numeric value = higher priority (so `UART0 RX` at `0x80` can preempt `SysTick`/`PendSV` at `0xFF`, while `SysTick` and `PendSV` share priority and do not preempt each other).*
 
 ### Saved frame of a parked task
 
